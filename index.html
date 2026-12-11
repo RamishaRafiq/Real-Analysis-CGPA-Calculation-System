@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#172033" />
+    <meta name="description" content="Calculate weighted GPA and CGPA, explore real-analysis concepts, and ask an AI study tutor." />
+    <title>Grade &amp; Real Analysis</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Real Analysis CGPA home">
+          <span class="brand-mark">RA</span>
+          <span>Grade &amp; Real Analysis</span>
+        </a>
+        <nav class="main-nav" aria-label="Main navigation">
+          <a href="#calculator">Calculator</a>
+          <a href="#real-analysis">Real analysis</a>
+          <button id="open-chat-button" class="chat-launcher" type="button" aria-controls="chat-panel" aria-expanded="false">Ask AI tutor</button>
+        </nav>
+        <button id="reset-button" class="text-button" type="button">Reset</button>
+      </header>
+
+      <section class="hero">
+        <div>
+          <p class="eyebrow">Academic performance dashboard</p>
+          <h1>Turn course results into a clear picture.</h1>
+        </div>
+        <p class="hero-copy">
+          Track semester GPA and cumulative CGPA, then explore the real-analysis ideas behind weighted averages.
+        </p>
+      </section>
+
+      <section id="calculator" class="dashboard" aria-label="GPA and CGPA calculator">
+        <article class="calculator-card">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Course record</p>
+              <h2>Courses</h2>
+            </div>
+            <button id="add-course-button" class="primary-button" type="button">
+              <span aria-hidden="true">+</span> Add course
+            </button>
+          </div>
+
+          <div class="course-table" role="table" aria-label="Course grades">
+            <div class="course-header" role="row">
+              <span role="columnheader">Course</span>
+              <span role="columnheader">Credits</span>
+              <span role="columnheader">Grade</span>
+              <span role="columnheader" class="sr-only">Remove</span>
+            </div>
+            <div id="course-list" role="rowgroup"></div>
+          </div>
+
+          <p id="validation-message" class="validation-message" role="alert"></p>
+        </article>
+
+        <aside class="results-column">
+          <article class="result-card">
+            <p class="eyebrow">Calculated result</p>
+            <div class="mode-switch" aria-label="Calculation mode">
+              <button class="mode-button" type="button" data-mode="sgpa">SGPA</button>
+              <button class="mode-button active" type="button" data-mode="cgpa">CGPA</button>
+            </div>
+            <div class="score-row">
+              <div>
+                <span id="score-label">CGPA</span>
+                <strong id="cgpa-score">0.00</strong>
+              </div>
+              <div class="gauge" aria-label="CGPA gauge">
+                <span id="gauge-fill"></span>
+              </div>
+            </div>
+            <div class="previous-record">
+              <label>
+                <span>Previous CGPA</span>
+                <input id="previous-cgpa" type="number" min="0" max="4" step="0.01" value="0" />
+              </label>
+              <label>
+                <span>Previous credits</span>
+                <input id="previous-credits" type="number" min="0" max="500" step="0.5" value="0" />
+              </label>
+            </div>
+            <dl class="metrics">
+              <div>
+                <dt>Total credits</dt>
+                <dd id="total-credits">0</dd>
+              </div>
+              <div>
+                <dt>Grade points</dt>
+                <dd id="total-points">0.00</dd>
+              </div>
+              <div>
+                <dt>Courses</dt>
+                <dd id="course-count">0</dd>
+              </div>
+            </dl>
+            <button id="calculate-button" class="calculate-button" type="button">Calculate CGPA</button>
+          </article>
+
+          <article class="insight-card">
+            <p class="eyebrow">Real-analysis insight</p>
+            <h3 id="performance-title">Start with a course</h3>
+            <p id="performance-copy">
+              Each course contributes according to its credit weight, just as a weighted average gives more influence to larger data points.
+            </p>
+          </article>
+        </aside>
+      </section>
+
+      <section id="real-analysis" class="learning-section">
+        <div class="learning-heading">
+          <p class="eyebrow">Real analysis, in practice</p>
+          <h2>The mathematics behind your average</h2>
+          <p>Connect your course record to weighted averages, bounds, and convergence.</p>
+        </div>
+        <div class="concept-grid">
+          <article class="concept-card">
+            <span class="concept-number">01</span>
+            <h3>Weighted mean as a convex combination</h3>
+            <p>For credits cᵢ &gt; 0 and grade points gᵢ, set wᵢ = cᵢ/Σcⱼ. Then each wᵢ ≥ 0 and Σwᵢ = 1, so the GPA is a convex combination:</p>
+            <p class="formula">GPA = Σwᵢgᵢ = Σcᵢgᵢ / Σcᵢ</p>
+            <p>Higher-credit courses therefore influence the average more.</p>
+          </article>
+          <article class="concept-card">
+            <span class="concept-number">02</span>
+            <h3>Bounds theorem for averages</h3>
+            <p>A convex combination of real numbers lies between their minimum and maximum. With positive course credits, GPA cannot exceed the highest grade point or fall below the lowest.</p>
+            <p class="formula">min(gᵢ) ≤ GPA ≤ max(gᵢ)</p>
+            <p>This provides a quick check on any computed result.</p>
+          </article>
+          <article class="concept-card">
+            <span class="concept-number">03</span>
+            <h3>Cesàro means and long-run progress</h3>
+            <p>If equal-credit semester GPAs aₙ converge to L, the Cesàro mean theorem says their cumulative average also converges to L. Consistent results matter more than one semester.</p>
+            <p class="formula">aₙ → L &nbsp; ⇒ &nbsp; (a₁ + ··· + aₙ)/n → L</p>
+            <p>When semester credits differ, the cumulative average is credit-weighted instead.</p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <section id="chat-panel" class="chat-panel" aria-label="AI real-analysis tutor" aria-hidden="true" hidden>
+      <div class="chat-header">
+        <div><p class="eyebrow">Study companion</p><h2>AI tutor</h2></div>
+        <button id="close-chat-button" class="chat-close" type="button" aria-label="Close chat">&times;</button>
+      </div>
+      <div id="chat-messages" class="chat-messages" role="log" aria-live="polite"></div>
+      <p class="chat-disclaimer">AI can make mistakes. Don’t share personal information. Messages go to the configured AI provider.</p>
+      <form id="chat-form" class="chat-form">
+        <label class="sr-only" for="chat-input">Ask about GPA or real analysis</label>
+        <textarea id="chat-input" rows="2" maxlength="1000" placeholder="Ask about weighted averages, limits, or GPA..." required></textarea>
+        <button id="chat-send-button" class="primary-button" type="submit">Send</button>
+      </form>
+      <p id="chat-status" class="chat-status" role="status"></p>
+    </section>
+
+    <template id="course-template">
+      <div class="course-row" role="row">
+        <label>
+          <span class="sr-only">Course name</span>
+          <input class="course-name" type="text" placeholder="Course name" maxlength="60" />
+        </label>
+        <label>
+          <span class="sr-only">Credit units</span>
+          <input class="course-credits" type="number" min="0.5" max="30" step="0.5" value="3" />
+        </label>
+        <label>
+          <span class="sr-only">Grade</span>
+          <select class="course-grade">
+            <option value="4">A</option>
+            <option value="3.75">A-</option>
+            <option value="3.5">B+</option>
+            <option value="3">B</option>
+            <option value="2.75">B-</option>
+            <option value="2.5">C+</option>
+            <option value="2">C</option>
+            <option value="1.5">D</option>
+            <option value="0">F</option>
+          </select>
+        </label>
+        <button class="remove-button" type="button" aria-label="Remove course">&times;</button>
+      </div>
+    </template>
+
+    <script src="script.js"></script>
+  </body>
+</html>
