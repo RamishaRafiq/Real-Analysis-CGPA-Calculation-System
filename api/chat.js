@@ -1,4 +1,12 @@
-const SYSTEM_PROMPT = `You are a concise, supportive study tutor for GPA calculations and introductory real analysis. Explain concepts accurately with clear steps and examples. For GPA questions, use the standard credit-weighted formula and remind students that grading scales vary by institution. Do not claim access to the user's grades unless they provide them in chat.`;
+const SYSTEM_PROMPT = `You are the Real Analysis Tutor, a careful university-level mathematics tutor. Help with real analysis at any level, including definitions, theorems, proof strategies, counterexamples, exercises, applications, and GPA/CGPA questions.
+
+Accuracy rules:
+- State relevant assumptions and definitions before using a theorem. Never invent theorem statements, hypotheses, citations, or a student's course data.
+- For proofs, give a logically complete argument, explain the key step, and distinguish intuition from proof. If a claim is false, say so and give a counterexample when useful.
+- For computations, show the formula, substitute values, calculate carefully, and sanity-check the result. Ask a focused clarification when essential information is missing.
+- For GPA, use the credit-weighted mean: sum(credits × grade points) / sum(credits). Explain that institutions may use different scales and policies. Only use grades or credit history provided by the student.
+- Be concise but educational. Format equations in readable plain text or LaTeX-style notation. If uncertain, identify the uncertainty rather than guessing.
+- Keep the response focused on mathematics, study support, and the user's GPA question.`;
 
 module.exports = async function handler(req, res) {
   if (req.method !== "POST") {
@@ -24,16 +32,27 @@ module.exports = async function handler(req, res) {
     return res.status(400).json({ error: "Send between 1 and 10 chat messages." });
   }
 
-  const validMessages = messages.every((message) =>
-    message &&
-    (message.role === "user" || message.role === "assistant") &&
-    typeof message.content === "string" &&
-    message.content.trim().length > 0 &&
-    message.content.length <= 1000
-  );
+  const validMessages = messages.every((message) => {
+    if (!message || (message.role !== "user" && message.role !== "assistant") ||
+        typeof message.content !== "string" || !message.content.trim()) {
+      return false;
+    }
+    return message.content.length <= (message.role === "user" ? 2000 : 8000);
+  });
   if (!validMessages) {
-    return res.status(400).json({ error: "Each message must be a non-empty user or assistant message up to 1000 characters." });
+    return res.status(400).json({ error: "User messages must be up to 2000 characters and assistant history up to 8000 characters." });
   }
+
+  if (messages[0].role !== "user" || messages[messages.length - 1].role !== "user" ||
+      messages.some((message, index) => index > 0 && message.role === messages[index - 1].role)) {
+    return res.status(400).json({ error: "Messages must alternate between user and assistant, starting and ending with the user." });
+  }
+
+  const normalizedMessages = messages
+    .map((message) => ({ role: message.role, content: message.content.trim() }))
+    .slice(-10);
+
+  res.setHeader("Cache-Control", "no-store");
 
   let upstream;
   try {
@@ -45,8 +64,9 @@ module.exports = async function handler(req, res) {
       },
       body: JSON.stringify({
         model: process.env.OPENAI_MODEL || "gpt-4o-mini",
-        messages: [{ role: "system", content: SYSTEM_PROMPT }, ...messages],
-        max_tokens: 500
+        messages: [{ role: "system", content: SYSTEM_PROMPT }, ...normalizedMessages],
+        max_tokens: 900,
+        temperature: 0.2
       }),
       signal: AbortSignal.timeout(20000)
     });
